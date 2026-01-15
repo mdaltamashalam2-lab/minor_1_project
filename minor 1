@@ -1,0 +1,49 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
+
+# 1. SETUP: Create a sample CSV file if it doesn't exist
+file_name = 'student_marks.csv'
+
+if not os.path.exists(file_name):
+    data = {
+        'Name': ['Alice', 'Bob', 'Charlie', 'Diana', 'Ethan'],
+        'Math': [85, 78, 92, 65, 88],
+        'Science': [92, 81, 85, 70, 79],
+        'English': [78, 85, 80, 88, 82]
+    }
+    pd.DataFrame(data).to_csv(file_name, index=False)
+    print(f"File '{file_name}' created successfully.\n")
+
+# 2. READ: Load the data
+df = pd.read_csv(file_name)
+
+# 3. CALCULATE: Column operations
+# We select only numeric columns for statistics
+stats = pd.DataFrame({
+    'Average': df.mean(numeric_only=True),
+    'Max': df.max(numeric_only=True),
+    'Min': df.min(numeric_only=True)
+})
+
+print("--- Subject Statistics ---")
+print(stats)
+print("\n")
+
+# 4. COMPARE: Comparison of students across subjects
+# Setting 'Name' as index makes it the label for the X-axis
+df.set_index('Name', inplace=True)
+
+# Create the plots
+fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(14, 5))
+
+# Plot 1: Subject Averages
+stats['Average'].plot(kind='bar', ax=axes[0], color='teal', title='Average Marks per Subject')
+axes[0].set_ylabel('Marks')
+
+# Plot 2: Student Comparison (Multi-bar chart)
+df.plot(kind='bar', ax=axes[1], title='Student Performance Comparison')
+axes[1].set_ylabel('Marks')
+
+plt.tight_layout()
+plt.show()
